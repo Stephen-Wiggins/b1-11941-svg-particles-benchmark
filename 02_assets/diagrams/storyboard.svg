@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 180" width="800" height="180" fill="none">
+  <rect width="800" height="180" rx="14" fill="#081221"/>
+  <text x="24" y="34" fill="#E2E8F0" font-size="14" font-family="sans-serif" font-weight="700">AetherField Deterministic Seeded SVG Particle Keyframes (0.0s - 8.0s)</text>
+  <rect x="24" y="54" width="140" height="96" rx="10" fill="#0F172A" stroke="#38BDF8"/>
+  <text x="94" y="88" text-anchor="middle" fill="#38BDF8" font-size="12" font-weight="700">0.0s Emission</text>
+  <circle cx="94" cy="118" r="10" fill="#38BDF8" opacity="0.8"/>
+  <rect x="176" y="54" width="140" height="96" rx="10" fill="#0F172A" stroke="#0D9488"/>
+  <text x="246" y="88" text-anchor="middle" fill="#5EEAD4" font-size="12" font-weight="700">2.0s Accel</text>
+  <circle cx="232" cy="116" r="6" fill="#5EEAD4"/><circle cx="262" cy="120" r="6" fill="#38BDF8"/>
+  <rect x="328" y="54" width="140" height="96" rx="10" fill="#0F172A" stroke="#A855F7"/>
+  <text x="398" y="88" text-anchor="middle" fill="#D8B4FE" font-size="12" font-weight="700">4.0s Resonance</text>
+  <circle cx="378" cy="118" r="5" fill="#D8B4FE"/><circle cx="398" cy="112" r="5" fill="#38BDF8"/><circle cx="418" cy="124" r="5" fill="#F59E0B"/>
+  <rect x="480" y="54" width="140" height="96" rx="10" fill="#0F172A" stroke="#F59E0B"/>
+  <text x="550" y="88" text-anchor="middle" fill="#FCD34D" font-size="12" font-weight="700">6.0s Dispersion</text>
+  <circle cx="520" cy="112" r="4" fill="#FCD34D"/><circle cx="580" cy="126" r="4" fill="#5EEAD4"/>
+  <rect x="632" y="54" width="144" height="96" rx="10" fill="#0F172A" stroke="#22C55E"/>
+  <text x="704" y="88" text-anchor="middle" fill="#86EFAC" font-size="12" font-weight="700">8.0s Equilibrium</text>
+  <circle cx="704" cy="118" r="20" stroke="#86EFAC" stroke-width="2" stroke-dasharray="4 3"/>
+</svg>
