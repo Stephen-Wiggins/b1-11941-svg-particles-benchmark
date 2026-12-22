@@ -199,8 +199,8 @@ async function run() {
     record("V-07", gridOff && trailsOff && haloOff, "all 3 SVG <g> layers toggle off cleanly");
     record("Q-06", layersZero === "Layers: 0 / 3", `layers=${layersZero}`);
 
-    // Export SVG snapshot & Reduced Motion (F-11, Q-07, V-06, F-12)
-    await page.click('button[data-layer-toggle="grid"]');
+    // Export SVG snapshot & XML DOM verification (F-11, Q-07)
+    // Restore trails & halo, keep grid toggled OFF so exported SVG must reflect exact active layer visibility (grid absent, trails+halo present)
     await page.click('button[data-layer-toggle="trails"]');
     await page.click('button[data-layer-toggle="halo"]');
     await page.click('button[data-phase-bookmark="Equilibrium"]');
@@ -209,9 +209,36 @@ async function run() {
       page.getByTestId("export-svg-btn").click(),
     ]);
     const svgContent = fs.readFileSync(await svgDl.path(), "utf-8");
-    const svgValid = svgContent.includes("<svg") && svgContent.length > 2000 && svgContent.includes("SEED=42") && svgContent.includes("PHASE=EQUILIBRIUM");
-    record("F-11", svgValid, `file=${svgDl.suggestedFilename()}, bytes=${svgContent.length}`);
-    record("Q-07", svgValid, `bytes=${svgContent.length}, hasSeedAndPhase=${svgValid}`);
+    const svgParsedCheck = await page.evaluate((xmlStr) => {
+      const doc = new DOMParser().parseFromString(xmlStr, "image/svg+xml");
+      const rootSvg = doc.querySelector("svg");
+      if (!rootSvg || doc.querySelector("parsererror")) return { ok: false, reason: "xmlParseError" };
+      const expLayers = Array.from(rootSvg.querySelectorAll("g[data-layer]")).map((g) => g.getAttribute("data-layer"));
+      const domLayers = Array.from(document.querySelectorAll("#particle-stage-svg g[data-layer]")).map((g) => g.getAttribute("data-layer"));
+      const layersMatch = JSON.stringify(expLayers) === JSON.stringify(domLayers) && !expLayers.includes("grid") && expLayers.includes("trails") && expLayers.includes("halo");
+
+      const expParticles = Array.from(rootSvg.querySelectorAll("circle[data-particle-id]")).map((c) => ({
+        id: c.getAttribute("data-particle-id"),
+        cx: c.getAttribute("cx"),
+        cy: c.getAttribute("cy"),
+        fill: c.getAttribute("fill"),
+      }));
+      const domParticles = Array.from(document.querySelectorAll("#particle-stage-svg circle[data-particle-id]")).map((c) => ({
+        id: c.getAttribute("data-particle-id"),
+        cx: c.getAttribute("cx"),
+        cy: c.getAttribute("cy"),
+        fill: c.getAttribute("fill"),
+      }));
+      const particlesMatch =
+        expParticles.length === 48 &&
+        expParticles.length === domParticles.length &&
+        expParticles.every((p, i) => p.id === domParticles[i].id && p.cx === domParticles[i].cx && p.cy === domParticles[i].cy && p.fill === domParticles[i].fill);
+      return { ok: layersMatch && particlesMatch, layersMatch, particlesMatch, count: expParticles.length, layers: expLayers };
+    }, svgContent);
+    await page.click('button[data-layer-toggle="grid"]');
+    const svgValid = svgParsedCheck.ok && svgContent.includes("SEED=42") && svgContent.includes("PHASE=EQUILIBRIUM");
+    record("F-11", svgValid, `file=${svgDl.suggestedFilename()}, layers=${JSON.stringify(svgParsedCheck.layers)}, particles=${svgParsedCheck.count}, exact=${svgParsedCheck.ok}`);
+    record("Q-07", svgValid, `bytes=${svgContent.length}, particlesExact=${svgParsedCheck.particlesMatch}, layersExact=${svgParsedCheck.layersMatch}`);
 
     await page.getByTestId("reduced-motion-btn").click();
     const redAttr = await page.locator("[data-reduced-motion]").getAttribute("data-reduced-motion");
